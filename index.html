@@ -65,32 +65,33 @@
         <button id="cancel-new-playlist-btn" type="button" class="px-3 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-xs font-medium text-neutral-300 shrink-0 transition">Cancel</button>
       </form>
 
-      <!-- 2-Column Spotify-Style Playlist Cards -->
-      <div id="playlist-grid" class="grid grid-cols-2 gap-2.5"></div>
+      <!-- 1-Column Playlist Cards (1 playlist per row) -->
+      <div id="playlist-grid" class="grid grid-cols-1 gap-2.5"></div>
     </section>
 
     <!-- VIEW 2: SPOTIFY-STYLE PLAYLIST DETAIL VIEW -->
     <section id="songs-view" class="hidden">
-      <!-- Gradient Top Header -->
-      <div id="detail-hero" class="px-4 pt-4 pb-5 bg-gradient-to-b from-indigo-900/70 via-indigo-950/30 to-neutral-950 space-y-4">
+      <!-- Clean Top Header (no gradient) -->
+      <div id="detail-hero" class="px-4 pt-4 pb-5 bg-neutral-950 space-y-4">
         <div class="flex items-center justify-between gap-2">
-          <button id="back-to-playlists-btn" type="button" class="w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center transition" aria-label="Back to playlists">
+          <button id="back-to-playlists-btn" type="button" class="w-9 h-9 rounded-full bg-neutral-900 border border-neutral-800 hover:bg-neutral-800 text-white flex items-center justify-center transition" aria-label="Back to playlists">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
           </button>
 
-          <button id="delete-playlist-btn" type="button" class="hidden text-xs font-medium text-rose-300 hover:text-rose-200 px-3 py-1.5 rounded-full bg-black/30 hover:bg-black/50 transition">
+          <button id="delete-playlist-btn" type="button" class="hidden text-xs font-medium text-rose-300 hover:text-rose-200 px-3 py-1.5 rounded-full bg-neutral-900 border border-neutral-800 hover:bg-neutral-800 transition">
             Delete Playlist
           </button>
         </div>
 
-        <div class="flex items-start justify-between gap-3">
-          <div class="min-w-0">
-            <h2 id="active-playlist-heading" class="text-2xl font-bold tracking-tight text-white truncate">Favorites</h2>
+        <div class="flex items-center justify-between gap-3">
+          <div class="w-9 h-9 shrink-0"></div>
+          <div class="min-w-0 text-center flex-1">
+            <h2 id="active-playlist-heading" class="text-2xl font-bold tracking-tight text-white truncate">Liked Songs</h2>
             <p id="track-count" class="text-xs text-neutral-400 mt-1">0 songs</p>
           </div>
-          <button id="toggle-search-btn" type="button" class="w-9 h-9 rounded-full bg-black/35 hover:bg-black/55 text-neutral-200 hover:text-white flex items-center justify-center shrink-0 transition" aria-label="Search in playlist">
+          <button id="toggle-search-btn" type="button" class="w-9 h-9 rounded-full bg-neutral-900 border border-neutral-800 hover:bg-neutral-800 text-neutral-200 hover:text-white flex items-center justify-center shrink-0 transition" aria-label="Search in playlist">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
@@ -100,7 +101,7 @@
         <!-- Inline Search Bar (hidden until search button is tapped) -->
         <div id="playlist-search-bar" class="hidden flex items-center gap-2">
           <div class="relative flex-1 min-w-0">
-            <input id="playlist-search-input" type="text" placeholder="Find in playlist..." class="w-full pl-9 pr-8 py-2 rounded-xl bg-black/40 border border-white/15 text-sm text-white placeholder-neutral-400 focus:outline-none focus:border-blue-400" />
+            <input id="playlist-search-input" type="text" placeholder="Find in playlist..." class="w-full pl-9 pr-8 py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-sm text-white placeholder-neutral-400 focus:outline-none focus:border-blue-400" />
             <svg class="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
@@ -236,7 +237,7 @@
           <svg class="w-5 h-5 text-neutral-300 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
           </svg>
-          <span id="menu-fav-label">Add to Favorites</span>
+          <span id="menu-fav-label">Add to Liked Songs</span>
         </button>
 
         <button id="menu-delete-btn" type="button" class="w-full px-2 py-3 rounded-xl hover:bg-neutral-800/80 text-left text-sm font-medium text-rose-400 flex items-center gap-4 transition">
@@ -360,18 +361,18 @@
     const PLAYLIST_STORAGE_KEY = 'my_music_playlists_v2';
 
     const COVER_THEMES = [
-      'from-rose-500 to-orange-500',
-      'from-blue-500 to-indigo-600',
-      'from-sky-500 to-indigo-600',
-      'from-amber-500 to-pink-500',
-      'from-fuchsia-500 to-purple-600',
-      'from-cyan-500 to-blue-600'
+      'from-indigo-600 via-purple-600 to-pink-500',
+      'from-emerald-400 via-teal-500 to-cyan-600',
+      'from-amber-400 via-orange-500 to-rose-500',
+      'from-fuchsia-600 via-pink-500 to-rose-400',
+      'from-cyan-400 via-blue-500 to-indigo-600',
+      'from-violet-600 via-purple-600 to-indigo-700'
     ];
 
     const HERO_THEMES = {
-      favorites: 'from-indigo-900/80 via-indigo-950/35 to-neutral-950',
-      workouts: 'from-rose-900/70 via-rose-950/30 to-neutral-950',
-      all: 'from-slate-800/80 via-slate-900/35 to-neutral-950'
+      favorites: 'from-purple-900/80 via-indigo-950/40 to-neutral-950',
+      workouts: 'from-teal-900/75 via-emerald-950/35 to-neutral-950',
+      all: 'from-blue-900/75 via-cyan-950/35 to-neutral-950'
     };
 
     // 2. DOM ELEMENTS
@@ -440,16 +441,37 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed) && parsed.length > 0) {
+            let updated = false;
             parsed.forEach((p) => {
-              if (p.id === 'favorites' && p.name === 'Liked Songs') p.name = 'Favorites';
+              if (p.id === 'favorites') {
+                if (p.name !== 'Liked Songs') {
+                  p.name = 'Liked Songs';
+                  updated = true;
+                }
+                if (p.theme === 'from-indigo-600 via-violet-500 to-teal-200' || !p.theme) {
+                  p.theme = 'from-indigo-600 via-purple-600 to-pink-500';
+                  updated = true;
+                }
+              }
+              if (p.id === 'workouts') {
+                if (p.theme === 'from-rose-500 to-orange-500' || !p.theme) {
+                  p.theme = 'from-emerald-400 via-teal-500 to-cyan-600';
+                  updated = true;
+                }
+              }
             });
+            if (updated) {
+              try {
+                localStorage.setItem(PLAYLIST_STORAGE_KEY, JSON.stringify(parsed));
+              } catch (err) {}
+            }
             return parsed;
           }
         }
       } catch (err) {}
       return [
-        { id: 'favorites', name: 'Favorites', songIds: [], theme: 'from-indigo-600 via-violet-500 to-teal-200' },
-        { id: 'workouts', name: 'Workout', songIds: [], theme: 'from-rose-500 to-orange-500' }
+        { id: 'favorites', name: 'Liked Songs', songIds: [], theme: 'from-indigo-600 via-purple-600 to-pink-500' },
+        { id: 'workouts', name: 'Workout', songIds: [], theme: 'from-emerald-400 via-teal-500 to-cyan-600' }
       ];
     }
 
@@ -729,17 +751,17 @@
         {
           id: 'all',
           name: 'All Songs',
-          theme: 'from-slate-600 to-slate-800'
+          theme: 'from-blue-600 via-cyan-600 to-teal-500'
         }
       ];
 
       cards.forEach((item) => {
         const cardBtn = document.createElement('button');
         cardBtn.type = 'button';
-        cardBtn.className = 'w-full h-14 rounded-lg bg-neutral-800/90 hover:bg-neutral-700/90 active:scale-[0.98] transition flex items-center overflow-hidden text-left shadow-sm';
+        cardBtn.className = 'w-full h-16 rounded-xl bg-neutral-900/90 border border-neutral-800/80 hover:bg-neutral-800/80 active:scale-[0.99] transition flex items-center overflow-hidden text-left shadow-sm';
 
         const thumb = document.createElement('div');
-        thumb.className = `w-14 h-14 bg-gradient-to-br ${item.theme} flex items-center justify-center shrink-0 overflow-hidden`;
+        thumb.className = `w-16 h-16 bg-gradient-to-br ${item.theme} flex items-center justify-center shrink-0 overflow-hidden shadow-inner`;
         const plObj = playlists.find((p) => p.id === item.id);
         const firstSongWithCover = item.id !== 'favorites' && plObj
           ? plObj.songIds.map((id) => tracks.find((t) => t.id === id)).find((t) => t && t.coverUrl)
@@ -755,13 +777,31 @@
         }
 
         const labelWrap = document.createElement('div');
-        labelWrap.className = 'px-3 min-w-0 flex-1';
+        labelWrap.className = 'px-3.5 min-w-0 flex-1 flex items-center justify-between gap-3';
+
+        const infoDiv = document.createElement('div');
+        infoDiv.className = 'min-w-0';
 
         const title = document.createElement('p');
-        title.className = 'text-sm font-semibold text-white leading-tight line-clamp-2';
+        title.className = 'text-sm font-semibold text-white leading-tight truncate';
         title.textContent = item.name;
 
-        labelWrap.appendChild(title);
+        const count = item.id === 'all'
+          ? tracks.length
+          : (plObj ? plObj.songIds.length : 0);
+        const countSub = document.createElement('p');
+        countSub.className = 'text-xs text-neutral-400 mt-1';
+        countSub.textContent = `${count} ${count === 1 ? 'song' : 'songs'}`;
+
+        infoDiv.appendChild(title);
+        infoDiv.appendChild(countSub);
+
+        const chevron = document.createElement('div');
+        chevron.className = 'text-neutral-500 shrink-0';
+        chevron.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>`;
+
+        labelWrap.appendChild(infoDiv);
+        labelWrap.appendChild(chevron);
         cardBtn.appendChild(thumb);
         cardBtn.appendChild(labelWrap);
         cardBtn.addEventListener('click', () => openPlaylist(item.id));
@@ -781,8 +821,12 @@
       const activePl = playlists.find((p) => p.id === activePlaylistId);
       const isAll = activePlaylistId === 'all';
 
-      const heroBg = HERO_THEMES[activePlaylistId] || 'from-blue-900/60 via-blue-950/25 to-neutral-950';
-      detailHeroEl.className = `px-4 pt-4 pb-5 bg-gradient-to-b ${heroBg} space-y-4`;
+      detailHeroEl.className = 'px-4 pt-4 pb-5 bg-neutral-950 space-y-4';
+
+      if (activePl && activePl.id === 'favorites' && activePl.name === 'Favorites') {
+        activePl.name = 'Liked Songs';
+        savePlaylists();
+      }
 
       activePlaylistHeadingEl.textContent = isAll ? 'All Songs' : (activePl ? activePl.name : 'Playlist');
       trackCountEl.textContent = `${visibleTracks.length} ${visibleTracks.length === 1 ? 'song' : 'songs'}`;
@@ -922,7 +966,7 @@
     function toggleFavorite(trackId) {
       let fav = playlists.find((p) => p.id === 'favorites');
       if (!fav) {
-        fav = { id: 'favorites', name: 'Favorites', songIds: [], theme: 'from-indigo-600 via-violet-500 to-teal-200' };
+        fav = { id: 'favorites', name: 'Liked Songs', songIds: [], theme: 'from-indigo-600 via-purple-600 to-pink-500' };
         playlists.unshift(fav);
       }
       if (fav.songIds.includes(trackId)) {
@@ -998,7 +1042,7 @@
       const fav = playlists.find((p) => p.id === 'favorites');
       const isFav = fav ? fav.songIds.includes(trackId) : false;
       const favLabel = document.getElementById('menu-fav-label');
-      if (favLabel) favLabel.textContent = isFav ? 'Remove from Favorites' : 'Add to Favorites';
+      if (favLabel) favLabel.textContent = isFav ? 'Remove from Liked Songs' : 'Add to Liked Songs';
 
       const inSpecificPlaylist = currentView === 'detail' && activePlaylistId !== 'all';
       menuRemoveFromPlBtn.classList.toggle('hidden', !inSpecificPlaylist);
@@ -1393,7 +1437,7 @@
       playlists = loadPlaylists();
       db = await openMusicDB();
 
-      storageBadgeEl.textContent = db ? 'Saved in browser • v8' : 'Session only • v8';
+      storageBadgeEl.textContent = db ? 'Saved in browser • v10' : 'Session only • v10';
 
       const savedSongs = await loadSongsFromDB();
       if (savedSongs.length > 0) {
