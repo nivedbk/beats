@@ -35,19 +35,39 @@
         </div>
       </div>
 
-      <!-- Add Music Button -->
-      <label for="file-input" class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-blue-600 hover:bg-blue-500 active:scale-95 transition text-xs font-bold text-white shrink-0 shadow-md shadow-blue-500/20">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-        </svg>
-        <span>Add Music</span>
-      </label>
+      <!-- Add Music & Import Folder Buttons -->
+      <div class="flex items-center gap-2 shrink-0">
+        <label for="folder-input" title="Import Folder" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-neutral-800 hover:bg-neutral-700 active:scale-95 transition text-xs font-semibold text-neutral-200 shrink-0">
+          <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
+          </svg>
+          <span class="hidden sm:inline">Folder</span>
+        </label>
+        <label for="file-input" class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-blue-600 hover:bg-blue-500 active:scale-95 transition text-xs font-bold text-white shrink-0 shadow-md shadow-blue-500/20">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Add Music</span>
+        </label>
+      </div>
       <input id="file-input" type="file" accept="audio/*" multiple class="hidden" />
+      <input id="folder-input" type="file" webkitdirectory directory multiple class="hidden" />
     </div>
   </header>
 
   <!-- Main Content -->
   <main class="flex-1 max-w-2xl w-full mx-auto pb-36">
+
+    <!-- Bulk Import Progress Banner -->
+    <div id="import-banner" class="hidden mx-4 mt-4 rounded-xl bg-neutral-900 border border-neutral-800 px-4 py-3 space-y-2 shadow-lg">
+      <div class="flex items-center justify-between gap-2 text-xs">
+        <span id="import-status-text" class="font-medium text-neutral-200 truncate">Importing songs...</span>
+        <span id="import-count-text" class="text-neutral-400 tabular-nums shrink-0"></span>
+      </div>
+      <div class="w-full h-1.5 rounded-full bg-neutral-800 overflow-hidden">
+        <div id="import-progress-bar" class="h-full bg-blue-500 transition-all duration-150" style="width: 0%"></div>
+      </div>
+    </div>
 
     <!-- VIEW 1: PLAYLISTS GRID (Home — no songs shown here) -->
     <section id="playlists-view" class="px-4 py-5 space-y-4">
@@ -171,13 +191,21 @@
         </button>
       </div>
 
-      <!-- Option 1: Upload New Audio File -->
-      <label for="file-input" id="upload-in-modal-btn" class="cursor-pointer w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white flex items-center justify-center gap-2 transition">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-        </svg>
-        <span>Upload New Audio File</span>
-      </label>
+      <!-- Option 1: Upload New Audio Files or Import Folder -->
+      <div class="grid grid-cols-2 gap-2">
+        <label for="file-input" id="upload-in-modal-btn" class="cursor-pointer py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white flex items-center justify-center gap-1.5 transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Add Files</span>
+        </label>
+        <label for="folder-input" id="folder-in-modal-btn" class="cursor-pointer py-2.5 px-3 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-xs font-bold text-neutral-100 flex items-center justify-center gap-1.5 transition">
+          <svg class="w-4 h-4 text-blue-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
+          </svg>
+          <span>Import Folder</span>
+        </label>
+      </div>
 
       <!-- Option 2: Pick from Existing Library -->
       <div class="space-y-2">
@@ -378,6 +406,11 @@
     // 2. DOM ELEMENTS
     const audio = document.getElementById('audio-player');
     const fileInput = document.getElementById('file-input');
+    const folderInput = document.getElementById('folder-input');
+    const importBannerEl = document.getElementById('import-banner');
+    const importStatusTextEl = document.getElementById('import-status-text');
+    const importCountTextEl = document.getElementById('import-count-text');
+    const importProgressBarEl = document.getElementById('import-progress-bar');
     const nowPlayingCoverEl = document.getElementById('now-playing-cover');
     const menuSongCoverEl = document.getElementById('menu-song-cover');
     const homeHeaderEl = document.getElementById('home-header');
@@ -1357,13 +1390,75 @@
       if (nextId) playTrackById(nextId);
     });
 
-    fileInput.addEventListener('change', async (event) => {
-      const files = Array.from(event.target.files || []);
-      const activePl = currentView === 'detail' ? playlists.find((p) => p.id === activePlaylistId) : null;
-      let firstAddedId = null;
+    const AUDIO_EXT_RE = /\.(mp3|m4a|aac|wav|ogg|opus|flac|webm|alac|aiff)$/i;
+    let importBannerTimer = null;
 
-      for (const file of files) {
-        const fallbackTitle = file.name.replace(/\.[^/.]+$/, '');
+    function isSupportedAudioFile(file) {
+      if (!file) return false;
+      if (file.type && file.type.startsWith('audio/')) return true;
+      return AUDIO_EXT_RE.test(file.name || '');
+    }
+
+    function findExistingTrack(file) {
+      return tracks.find((t) => {
+        if (t.isDemo) return false;
+        if (t.fileName && t.fileSize != null) {
+          return t.fileName === file.name && t.fileSize === file.size;
+        }
+        const fallbackTitle = (file.name || '').replace(/\.[^/.]+$/, '');
+        return t.blob && t.blob.size === file.size && t.title === fallbackTitle;
+      });
+    }
+
+    function showImportBanner(statusText, countText, percent) {
+      if (importBannerTimer) {
+        clearTimeout(importBannerTimer);
+        importBannerTimer = null;
+      }
+      importBannerEl.classList.remove('hidden');
+      importStatusTextEl.textContent = statusText;
+      importCountTextEl.textContent = countText;
+      importProgressBarEl.style.width = `${Math.max(0, Math.min(100, percent))}%`;
+    }
+
+    function hideImportBannerSoon(delayMs = 4000) {
+      if (importBannerTimer) clearTimeout(importBannerTimer);
+      importBannerTimer = setTimeout(() => {
+        importBannerEl.classList.add('hidden');
+        importBannerTimer = null;
+      }, delayMs);
+    }
+
+    async function importAudioFiles(rawFiles, targetPlaylist = null) {
+      const audioFiles = Array.from(rawFiles || []).filter(isSupportedAudioFile);
+      if (audioFiles.length === 0) {
+        if (rawFiles && rawFiles.length > 0) {
+          showImportBanner('No supported audio files found', '0 added', 100);
+          hideImportBannerSoon(3000);
+        }
+        return;
+      }
+
+      let addedCount = 0;
+      let skippedCount = 0;
+      let firstAddedId = null;
+      const total = audioFiles.length;
+
+      for (let i = 0; i < total; i++) {
+        const file = audioFiles[i];
+        const pct = Math.round(((i + 1) / total) * 100);
+        showImportBanner(`Importing ${file.name}...`, `${i + 1} / ${total}`, pct);
+
+        const existing = findExistingTrack(file);
+        if (existing) {
+          skippedCount++;
+          if (targetPlaylist && !targetPlaylist.songIds.includes(existing.id)) {
+            targetPlaylist.songIds.push(existing.id);
+          }
+          continue;
+        }
+
+        const fallbackTitle = (file.name || 'Untitled').replace(/\.[^/.]+$/, '');
         const embedded = await extractEmbeddedMetadata(file);
         let title = embedded.title || fallbackTitle;
         let artist = embedded.artist || 'Saved Audio';
@@ -1381,6 +1476,8 @@
           id,
           title,
           artist,
+          fileName: file.name || '',
+          fileSize: file.size || 0,
           blob: file,
           coverBlob: coverBlob || null,
           createdAt: Date.now()
@@ -1392,20 +1489,123 @@
           coverUrl: coverBlob ? URL.createObjectURL(coverBlob) : null,
           isDemo: false
         });
-        if (activePl && !activePl.songIds.includes(id)) {
-          activePl.songIds.push(id);
+        if (targetPlaylist && !targetPlaylist.songIds.includes(id)) {
+          targetPlaylist.songIds.push(id);
         }
         if (!firstAddedId) firstAddedId = id;
+        addedCount++;
+
+        if (addedCount % 5 === 0) {
+          renderApp();
+        }
       }
 
-      if (activePl) savePlaylists();
-      fileInput.value = '';
+      if (targetPlaylist) savePlaylists();
       closeAddSongsModal();
       renderApp();
+
+      const summary = skippedCount > 0
+        ? `Added ${addedCount} ${addedCount === 1 ? 'song' : 'songs'} (${skippedCount} duplicate${skippedCount === 1 ? '' : 's'} skipped)`
+        : `Added ${addedCount} ${addedCount === 1 ? 'song' : 'songs'}`;
+      showImportBanner(summary, `${total} / ${total}`, 100);
+      hideImportBannerSoon(4000);
+
       if (!playingTrackId && firstAddedId) {
         playTrackById(firstAddedId);
       }
+    }
+
+    async function handleFileSelection(inputEl) {
+      const files = Array.from(inputEl.files || []);
+      inputEl.value = '';
+      if (files.length === 0) return;
+      const activePl = currentView === 'detail' ? playlists.find((p) => p.id === activePlaylistId) : null;
+      await importAudioFiles(files, activePl);
+    }
+
+    fileInput.addEventListener('change', () => handleFileSelection(fileInput));
+    folderInput.addEventListener('change', () => handleFileSelection(folderInput));
+
+    async function collectDroppedFiles(dataTransfer) {
+      const items = dataTransfer && dataTransfer.items ? Array.from(dataTransfer.items) : [];
+      if (items.length > 0 && typeof items[0].webkitGetAsEntry === 'function') {
+        const files = [];
+        async function walkEntry(entry) {
+          if (!entry) return;
+          if (entry.isFile) {
+            await new Promise((resolve) => {
+              entry.file((f) => { files.push(f); resolve(); }, () => resolve());
+            });
+          } else if (entry.isDirectory) {
+            const reader = entry.createReader();
+            let batch;
+            do {
+              batch = await new Promise((resolve) => reader.readEntries(resolve, () => resolve([])));
+              for (const child of batch) await walkEntry(child);
+            } while (batch.length > 0);
+          }
+        }
+        for (const item of items) {
+          const entry = item.webkitGetAsEntry();
+          if (entry) await walkEntry(entry);
+        }
+        return files;
+      }
+      return Array.from((dataTransfer && dataTransfer.files) || []);
+    }
+
+    document.body.addEventListener('dragover', (event) => {
+      event.preventDefault();
     });
+
+    document.body.addEventListener('drop', async (event) => {
+      event.preventDefault();
+      const files = await collectDroppedFiles(event.dataTransfer);
+      if (files.length === 0) return;
+      const activePl = currentView === 'detail' ? playlists.find((p) => p.id === activePlaylistId) : null;
+      await importAudioFiles(files, activePl);
+    });
+
+    async function consumeSharedFiles() {
+      if (!('indexedDB' in window)) return [];
+      return new Promise((resolve) => {
+        try {
+          const req = indexedDB.open('BeatsShareDB', 1);
+          req.onupgradeneeded = (event) => {
+            const shareDb = event.target.result;
+            if (!shareDb.objectStoreNames.contains('sharedFiles')) {
+              shareDb.createObjectStore('sharedFiles', { autoIncrement: true });
+            }
+          };
+          req.onsuccess = (event) => {
+            const shareDb = event.target.result;
+            if (!shareDb.objectStoreNames.contains('sharedFiles')) {
+              shareDb.close();
+              resolve([]);
+              return;
+            }
+            const tx = shareDb.transaction('sharedFiles', 'readwrite');
+            const store = tx.objectStore('sharedFiles');
+            const getAllReq = store.getAll();
+            getAllReq.onsuccess = () => {
+              const items = getAllReq.result || [];
+              store.clear();
+              tx.oncomplete = () => {
+                shareDb.close();
+                resolve(items.map((item) => item.file).filter(Boolean));
+              };
+            };
+            getAllReq.onerror = () => {
+              shareDb.close();
+              resolve([]);
+            };
+          };
+          req.onerror = () => resolve([]);
+        } catch (err) {
+          resolve([]);
+        }
+      });
+    }
 
     audio.addEventListener('timeupdate', () => {
       currentTimeEl.textContent = formatTime(audio.currentTime);
@@ -1437,7 +1637,7 @@
       playlists = loadPlaylists();
       db = await openMusicDB();
 
-      storageBadgeEl.textContent = db ? 'Saved in browser • v10' : 'Session only • v10';
+      storageBadgeEl.textContent = db ? 'Saved in browser • v11' : 'Session only • v11';
 
       const savedSongs = await loadSongsFromDB();
       if (savedSongs.length > 0) {
@@ -1458,6 +1658,16 @@
       }
 
       renderApp();
+
+      const sharedFiles = await consumeSharedFiles();
+      if (location.search.includes('shared=1')) {
+        try {
+          history.replaceState(null, '', location.pathname);
+        } catch (err) {}
+      }
+      if (sharedFiles.length > 0) {
+        await importAudioFiles(sharedFiles, null);
+      }
     }
 
     init();
