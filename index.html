@@ -75,10 +75,10 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon.svg" />
 </head>
-<body class="bg-neutral-950 text-neutral-100 min-h-screen flex flex-col">
+<body class="bg-neutral-950 text-neutral-100 h-[100dvh] overflow-hidden flex flex-col">
 
   <!-- Top App Bar (visible on Home view) -->
-  <header id="home-header" class="border-b border-neutral-900 bg-black sticky top-0 z-10 overflow-hidden">
+  <header id="home-header" class="border-b border-neutral-800/80 bg-neutral-950 shrink-0 z-10 overflow-hidden">
     <div class="max-w-2xl mx-auto px-4 py-4 flex items-center justify-center">
       <h1 class="neon-beats text-4xl sm:text-[2.65rem] leading-none uppercase select-none">BEATS</h1>
     </div>
@@ -88,7 +88,7 @@
   <input id="folder-input" type="file" webkitdirectory directory multiple class="hidden" />
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-2xl w-full mx-auto pb-36">
+  <main id="main-scroll" class="flex-1 max-w-2xl w-full mx-auto overflow-y-auto overscroll-contain pb-36">
 
     <!-- Bulk Import Progress Banner -->
     <div id="import-banner" class="hidden mx-4 mt-4 rounded-xl bg-neutral-900 border border-neutral-800 px-4 py-3 space-y-2 shadow-lg">
@@ -1013,6 +1013,8 @@
       songsViewEl.classList.toggle('hidden', isHome);
 
       if (viewChanged) {
+        const mainScrollEl = document.getElementById('main-scroll');
+        if (mainScrollEl) mainScrollEl.scrollTop = 0;
         const targetView = isHome ? playlistsViewEl : songsViewEl;
         targetView.classList.remove('animate-view-left', 'animate-view-right');
         void targetView.offsetWidth;
