@@ -1,4 +1,4 @@
-const CACHE_NAME = 'beats-v11';
+const CACHE_NAME = 'beats-v12';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 function openShareDB() {

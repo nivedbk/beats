@@ -7,9 +7,25 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rubik:wght@700;800&display=swap" rel="stylesheet" />
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .neon-header-glow {
+      background: radial-gradient(ellipse 68% 90% at 50% 50%, rgba(14, 165, 233, 0.22) 0%, rgba(2, 132, 199, 0.07) 52%, transparent 80%);
+    }
+    .neon-beats {
+      font-family: 'Rubik', 'Inter', system-ui, sans-serif;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      -webkit-text-stroke: 2px #e6f9ff;
+      filter:
+        drop-shadow(0 0 2px #ffffff)
+        drop-shadow(0 0 7px #38bdf8)
+        drop-shadow(0 0 16px #0284c7)
+        drop-shadow(0 0 32px rgba(14, 165, 233, 0.75));
+    }
   </style>
   <meta name="theme-color" content="#0a0a0a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -21,39 +37,14 @@
 <body class="bg-neutral-950 text-neutral-100 min-h-screen flex flex-col">
 
   <!-- Top App Bar (visible on Home view) -->
-  <header id="home-header" class="border-b border-neutral-800/80 bg-neutral-950/90 backdrop-blur sticky top-0 z-10">
-    <div class="max-w-2xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-black border border-neutral-800 flex items-center justify-center shrink-0 shadow-lg shadow-blue-500/15">
-          <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z" />
-          </svg>
-        </div>
-        <div class="min-w-0">
-          <h1 class="text-base font-bold tracking-tight truncate">Beats</h1>
-          <span id="storage-badge" class="text-[11px] text-neutral-400">Checking storage...</span>
-        </div>
-      </div>
-
-      <!-- Add Music & Import Folder Buttons -->
-      <div class="flex items-center gap-2 shrink-0">
-        <label for="folder-input" title="Import Folder" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-neutral-800 hover:bg-neutral-700 active:scale-95 transition text-xs font-semibold text-neutral-200 shrink-0">
-          <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
-          </svg>
-          <span class="hidden sm:inline">Folder</span>
-        </label>
-        <label for="file-input" class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-blue-600 hover:bg-blue-500 active:scale-95 transition text-xs font-bold text-white shrink-0 shadow-md shadow-blue-500/20">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-          </svg>
-          <span>Add Music</span>
-        </label>
-      </div>
-      <input id="file-input" type="file" accept="audio/*" multiple class="hidden" />
-      <input id="folder-input" type="file" webkitdirectory directory multiple class="hidden" />
+  <header id="home-header" class="border-b border-blue-950/40 bg-neutral-950/95 backdrop-blur sticky top-0 z-10 overflow-hidden">
+    <div class="neon-header-glow max-w-2xl mx-auto px-4 py-4 flex items-center justify-center">
+      <h1 class="neon-beats text-4xl sm:text-[2.65rem] leading-none uppercase select-none">BEATS</h1>
     </div>
   </header>
+
+  <input id="file-input" type="file" accept="audio/*" multiple class="hidden" />
+  <input id="folder-input" type="file" webkitdirectory directory multiple class="hidden" />
 
   <!-- Main Content -->
   <main class="flex-1 max-w-2xl w-full mx-auto pb-36">
@@ -1637,7 +1628,9 @@
       playlists = loadPlaylists();
       db = await openMusicDB();
 
-      storageBadgeEl.textContent = db ? 'Saved in browser • v11' : 'Session only • v11';
+      if (storageBadgeEl) {
+        storageBadgeEl.textContent = db ? 'Saved in browser • v12' : 'Session only • v12';
+      }
 
       const savedSongs = await loadSongsFromDB();
       if (savedSongs.length > 0) {
